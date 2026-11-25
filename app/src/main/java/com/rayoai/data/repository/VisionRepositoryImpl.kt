@@ -113,6 +113,11 @@ class VisionRepositoryImpl @Inject constructor(
                     safetySettings = GeminiModelConfig.unrestrictedSafetySettings
                 )
 
+                Log.i(
+                    TAG,
+                    "Attempting generateContent with model=$modelName, safetySettings=${request.safetySettings?.size ?: 0}"
+                )
+
                 val response = geminiApiService.generateContent(
                     model = modelName,
                     apiKey = apiKey,
@@ -129,6 +134,7 @@ class VisionRepositoryImpl @Inject constructor(
                         ?.joinToString("")
 
                     if (!text.isNullOrBlank()) {
+                        Log.i(TAG, "Success from model=$modelName")
                         emit(ResultWrapper.Success(text))
                         return@flow
                     } else {
