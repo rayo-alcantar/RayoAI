@@ -15,7 +15,16 @@ import com.google.gson.annotations.SerializedName
 data class GeminiRequest(
     @SerializedName("system_instruction") val systemInstruction: SystemInstruction? = null,
     @SerializedName("contents") val contents: List<ContentDto>,
-    @SerializedName("generationConfig") val generationConfig: GenerationConfigDto? = null
+    @SerializedName("generationConfig") val generationConfig: GenerationConfigDto? = null,
+    @SerializedName("safetySettings") val safetySettings: List<SafetySettingDto>? = null
+)
+
+/**
+ * Configuración de umbral de seguridad por categoría para la API de Gemini.
+ */
+data class SafetySettingDto(
+    @SerializedName("category") val category: String,
+    @SerializedName("threshold") val threshold: String
 )
 
 /**

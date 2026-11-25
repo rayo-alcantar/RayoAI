@@ -1,5 +1,8 @@
 package com.rayoai.domain.model
 
+import com.rayoai.data.remote.dto.CandidateDto
+import com.rayoai.data.remote.dto.GeminiResponse
+import com.rayoai.data.remote.dto.PromptFeedbackDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -116,5 +119,39 @@ class GeminiModelConfigTest {
             "gemini-3.8-live-extended-thinking",
             GeminiModelConfig.migrateLiveModel("models/gemini-3.8-live-extended-thinking")
         )
+    }
+
+    @Test
+    fun unrestrictedSafetySettings_disablesBlockingAcrossAllHarmCategories() {
+        val settings = GeminiModelConfig.unrestrictedSafetySettings
+        assertEquals(5, settings.size)
+        assertTrue(settings.all { it.threshold == "BLOCK_NONE" })
+        assertTrue(settings.any { it.category == "HARM_CATEGORY_SEXUALLY_EXPLICIT" })
+        assertTrue(settings.any { it.category == "HARM_CATEGORY_HARASSMENT" })
+        assertTrue(settings.any { it.category == "HARM_CATEGORY_HATE_SPEECH" })
+        assertTrue(settings.any { it.category == "HARM_CATEGORY_DANGEROUS_CONTENT" })
+        assertTrue(settings.any { it.category == "HARM_CATEGORY_CIVIC_INTEGRITY" })
+    }
+
+    @Test
+    fun extractBlockOrFinishReason_prefersNonStopCandidateOrPromptBlockReason() {
+        assertEquals(
+            "SAFETY",
+            GeminiModelConfig.extractBlockOrFinishReason(
+                GeminiResponse(
+                    candidates = listOf(CandidateDto(content = null, finishReason = "SAFETY"))
+                )
+            )
+        )
+        assertEquals(
+            "PROMPT_BLOCKED:PROHIBITED_CONTENT",
+            GeminiModelConfig.extractBlockOrFinishReason(
+                GeminiResponse(
+                    candidates = emptyList(),
+                    promptFeedback = PromptFeedbackDto(blockReason = "PROHIBITED_CONTENT")
+                )
+            )
+        )
+        assertEquals("UNKNOWN", GeminiModelConfig.extractBlockOrFinishReason(null))
     }
 }

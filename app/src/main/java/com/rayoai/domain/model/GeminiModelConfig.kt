@@ -1,5 +1,7 @@
 package com.rayoai.domain.model
 
+import com.rayoai.data.remote.dto.GeminiResponse
+import com.rayoai.data.remote.dto.SafetySettingDto
 import com.rayoai.data.remote.dto.ThinkingConfigDto
 
 /**
@@ -198,6 +200,33 @@ object GeminiModelConfig {
     fun liveModelSupportsThinking(model: String): Boolean {
         val normalized = model.removePrefix("models/").trim().lowercase()
         return normalized == EXTENDED_THINKING_LIVE_MODEL || normalized.contains("extended-thinking")
+    }
+
+    /**
+     * Configuración de seguridad permisiva para descripción visual accesible sin censura innecesaria.
+     */
+    val unrestrictedSafetySettings: List<SafetySettingDto> = listOf(
+        "HARM_CATEGORY_HARASSMENT",
+        "HARM_CATEGORY_HATE_SPEECH",
+        "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+        "HARM_CATEGORY_DANGEROUS_CONTENT",
+        "HARM_CATEGORY_CIVIC_INTEGRITY"
+    ).map { category ->
+        SafetySettingDto(category = category, threshold = "BLOCK_NONE")
+    }
+
+    /**
+     * Extrae la razón real de bloqueo o finalización cuando Gemini devuelve contenido vacío.
+     */
+    fun extractBlockOrFinishReason(response: GeminiResponse?): String {
+        val candidateReason = response?.candidates?.firstOrNull()?.finishReason
+        val promptBlockReason = response?.promptFeedback?.blockReason
+        return when {
+            !candidateReason.isNullOrBlank() && candidateReason != "STOP" -> candidateReason
+            !promptBlockReason.isNullOrBlank() -> "PROMPT_BLOCKED:$promptBlockReason"
+            !candidateReason.isNullOrBlank() -> candidateReason
+            else -> "UNKNOWN"
+        }
     }
 
     /**

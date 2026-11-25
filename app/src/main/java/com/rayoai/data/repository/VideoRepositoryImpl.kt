@@ -432,33 +432,39 @@ class VideoRepositoryImpl @Inject constructor(
                 ),
                 generationConfig = GenerationConfigDto(
                     thinkingConfig = GeminiModelConfig.thinkingConfigFor(model)
-                )
+                ),
+                safetySettings = GeminiModelConfig.unrestrictedSafetySettings
             )
             val response = try {
                 geminiApiService.generateContent(apiKey = apiKey, model = model, request = request)
             } catch (error: kotlinx.coroutines.CancellationException) {
                 throw error
             } catch (error: Exception) {
+                android.util.Log.e("VideoRepository", "Exception calling $model: ${error.message}", error)
                 lastError = error.message ?: lastError
                 continue
             }
             if (!response.isSuccessful || response.body() == null) {
                 val errorBody = response.errorBody()?.string()
+                android.util.Log.w("VideoRepository", "HTTP ${response.code()} from $model: $errorBody")
                 lastError = context.getString(R.string.video_api_error, response.code(), response.message())
                 if (GeminiModelConfig.isFatalAuthOrKeyError(response.code(), errorBody)) {
                     break
                 }
                 continue
             }
-            val candidate = response.body()!!.candidates?.firstOrNull()
+            val body = response.body()!!
+            val candidate = body.candidates?.firstOrNull()
             val description = candidate?.content?.parts
                 ?.filter { it.thought != true }
                 ?.mapNotNull { it.text }
                 ?.joinToString("")
             if (!description.isNullOrBlank()) return ResultWrapper.Success(description)
+            val reason = GeminiModelConfig.extractBlockOrFinishReason(body)
+            android.util.Log.w("VideoRepository", "Empty response from $model (Reason: $reason)")
             lastError = context.getString(
                 R.string.video_model_empty_response,
-                candidate?.finishReason ?: "UNKNOWN"
+                reason
             )
         }
         return ResultWrapper.Error(lastError)

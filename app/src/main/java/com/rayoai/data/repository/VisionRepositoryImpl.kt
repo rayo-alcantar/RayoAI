@@ -3,6 +3,7 @@ package com.rayoai.data.repository
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Base64
+import android.util.Log
 import com.rayoai.core.ResultWrapper
 import com.rayoai.data.local.ImageStorageManager
 import com.rayoai.data.local.db.CaptureDao
@@ -108,7 +109,8 @@ class VisionRepositoryImpl @Inject constructor(
                     generationConfig = GenerationConfigDto(
                         responseMimeType = responseMimeType,
                         thinkingConfig = GeminiModelConfig.thinkingConfigFor(modelName)
-                    )
+                    ),
+                    safetySettings = GeminiModelConfig.unrestrictedSafetySettings
                 )
 
                 val response = geminiApiService.generateContent(
@@ -118,7 +120,8 @@ class VisionRepositoryImpl @Inject constructor(
                 )
 
                 if (response.isSuccessful && response.body() != null) {
-                    val candidate = response.body()!!.candidates?.firstOrNull()
+                    val body = response.body()!!
+                    val candidate = body.candidates?.firstOrNull()
                     val parts = candidate?.content?.parts
 
                     val text = parts?.filter { it.thought != true }
@@ -129,12 +132,14 @@ class VisionRepositoryImpl @Inject constructor(
                         emit(ResultWrapper.Success(text))
                         return@flow
                     } else {
-                        val finishReason = candidate?.finishReason ?: "UNKNOWN"
+                        val finishReason = GeminiModelConfig.extractBlockOrFinishReason(body)
+                        Log.w(TAG, "Empty response from $modelName (Reason: $finishReason)")
                         lastError = "$modelName: Empty response (Reason: $finishReason)"
                     }
                 } else {
                     val httpCode = response.code()
                     val errorBody = response.errorBody()?.string() ?: "Unknown error"
+                    Log.w(TAG, "HTTP $httpCode from $modelName: $errorBody")
                     lastError = "$modelName: HTTP $httpCode - $errorBody"
                     if (GeminiModelConfig.isFatalAuthOrKeyError(httpCode, errorBody)) {
                         break
@@ -143,6 +148,7 @@ class VisionRepositoryImpl @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.e(TAG, "Exception calling $modelName: ${e.message}", e)
                 lastError = "$modelName: ${e.localizedMessage ?: e.message ?: "Unknown error"}"
             }
         }
@@ -162,6 +168,7 @@ class VisionRepositoryImpl @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "VisionRepository"
         const val MAX_VISION_IMAGE_SIDE = 1280
         const val MAX_DOCUMENT_IMAGE_SIDE = 1536
     }
