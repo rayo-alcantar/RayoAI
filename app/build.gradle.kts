@@ -24,8 +24,8 @@ android {
         applicationId = "com.rayoai"
         minSdk = 29
         targetSdk = 36
-        versionCode = 47
-        versionName = "3.3.12"
+        versionCode = 48
+        versionName = "4.0.0"
         testInstrumentationRunner = "com.rayoai.CustomTestRunner"
         vectorDrawables { useSupportLibrary = true }
         ndk {

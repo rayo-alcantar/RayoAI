@@ -43,6 +43,7 @@ import com.rayoai.presentation.ui.screens.home.HomeScreen
 import com.rayoai.presentation.ui.screens.home.MultiImagePassageScreen
 import com.rayoai.presentation.ui.screens.settings.SettingsScreen
 import com.rayoai.presentation.ui.screens.welcome.WelcomeScreen
+import com.rayoai.presentation.ui.screens.whatsnew.WhatsNewScreen
 import com.rayoai.presentation.ui.updates.UpdateFlowDialog
 import com.rayoai.BuildConfig
 import com.rayoai.R
@@ -54,6 +55,9 @@ import android.app.Activity
 sealed class Screen(val route: String, val baseRoute: String, val labelRes: Int? = null, val icon: ImageVector? = null) {
     object Welcome : Screen("welcome", "welcome")
     object ApiInstructions : Screen("api_instructions", "api_instructions")
+    object WhatsNew : Screen("whats_new?fromSettings={fromSettings}", "whats_new") {
+        fun createRoute(fromSettings: Boolean) = "whats_new?fromSettings=$fromSettings"
+    }
     object Home : Screen("home?captureId={captureId}", "home", R.string.tab_home, Icons.Default.Home) {
         fun createRoute(captureId: Long?) = if (captureId != null) "home?captureId=$captureId" else "home"
     }
@@ -103,6 +107,7 @@ fun AppNavigation(
     sharedImageUris: List<Uri> = emptyList(),
     sharedImageTruncatedCount: Int = 0,
     startDestination: String,
+    showWhatsNewOnStart: Boolean = false,
     pdfUri: Uri? = null,
     videoUri: Uri? = null,
     videoUrl: String? = null,
@@ -137,6 +142,17 @@ fun AppNavigation(
 
     if (BuildConfig.GITHUB_UPDATES_ENABLED) {
         UpdateFlowDialog()
+    }
+
+    // El recorrido se apila sobre Inicio (no es destino inicial) para que la barra inferior y
+    // el botón Atrás sigan funcionando igual al terminarlo. launchSingleTop evita duplicarlo si
+    // la Activity se recrea con el recorrido ya abierto.
+    LaunchedEffect(showWhatsNewOnStart) {
+        if (showWhatsNewOnStart) {
+            navController.navigate(Screen.WhatsNew.createRoute(fromSettings = false)) {
+                launchSingleTop = true
+            }
+        }
     }
 
     LaunchedEffect(pdfUri) {
@@ -381,6 +397,25 @@ fun AppNavigation(
             }
             composable(Screen.ApiInstructions.route) {
                 ApiInstructionsScreen(navController = navController)
+            }
+            composable(
+                route = Screen.WhatsNew.route,
+                arguments = listOf(navArgument("fromSettings") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                })
+            ) { backStackEntry ->
+                val fromSettings = backStackEntry.arguments?.getBoolean("fromSettings") ?: false
+                WhatsNewScreen(
+                    fromSettings = fromSettings,
+                    onFinish = {
+                        if (!navController.popBackStack()) {
+                            navController.navigate(Screen.Home.createRoute(null)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                )
             }
         }
     }

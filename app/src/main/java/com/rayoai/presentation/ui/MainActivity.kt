@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import com.rayoai.domain.repository.UserPreferencesRepository
 import com.rayoai.presentation.ui.navigation.AppNavigation
 import com.rayoai.presentation.ui.navigation.Screen
+import com.rayoai.presentation.ui.screens.whatsnew.WHATS_NEW_TOUR_VERSION
 import com.rayoai.presentation.ui.theme.RayoAITheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -158,11 +159,21 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.background
                     ) {
                         var startDestination by remember { mutableStateOf<String?>(null) }
+                        var showWhatsNew by remember { mutableStateOf(false) }
                         LaunchedEffect(captureId, videoId, videoUrl) {
                             startDestination = withContext(Dispatchers.IO) {
                                 val isFirstRun = userPreferencesRepository.isFirstRun.first()
                                 val apiKey = userPreferencesRepository.apiKey.first()
-                                if (isFirstRun || apiKey.isNullOrEmpty()) {
+                                // El recorrido de novedades no interrumpe contenido compartido
+                                // ni accesos directos: se mostrará en el siguiente inicio normal.
+                                val hasIncomingContent = imageUri != null || sharedImageUris.isNotEmpty() ||
+                                    pdfUri != null || videoUri != null || captureId != null ||
+                                    videoId != null || videoUrl != null
+                                val needsWelcome = isFirstRun || apiKey.isNullOrEmpty()
+                                // La Bienvenida decide por su cuenta si abrir el recorrido después.
+                                showWhatsNew = !needsWelcome && !hasIncomingContent &&
+                                    userPreferencesRepository.lastSeenWhatsNewVersion.first() < WHATS_NEW_TOUR_VERSION
+                                if (needsWelcome) {
                                     Screen.Welcome.route
                                 } else if (captureId != null) {
                                     Screen.Home.createRoute(captureId)
@@ -179,6 +190,7 @@ class MainActivity : ComponentActivity() {
                                 sharedImageUris = sharedImageUris,
                                 sharedImageTruncatedCount = sharedImageTruncatedCount,
                                 startDestination = destination,
+                                showWhatsNewOnStart = showWhatsNew,
                                 pdfUri = pdfUri,
                                 videoUri = videoUri,
                                 videoUrl = videoUrl,

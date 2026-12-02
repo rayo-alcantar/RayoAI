@@ -755,5 +755,52 @@ Tarjeta: 4152314082325278</string>
     <!-- Settings version -->
     <string name="settings_current_version">Versión actual: %1$s (%2$d)</string>
     <string name="settings_version_title">Versión instalada</string>
+
+    <!-- Recorrido de novedades (versión 4.0) -->
+    <string name="settings_whats_new_button">Ver recorrido de novedades</string>
+    <string name="settings_whats_new_summary">Repasa paso a paso el Modo Live, el Modo Centinela, el Modo Retrato y los Fondos virtuales.</string>
+    <string name="whats_new_next">Siguiente</string>
+    <string name="whats_new_previous">Anterior</string>
+    <string name="whats_new_start">Comenzar recorrido</string>
+    <string name="whats_new_finish">Empezar a usar RayoAI</string>
+    <string name="whats_new_back_to_settings">Volver a Ajustes</string>
+    <string name="whats_new_skip_section">Omitir sección</string>
+    <string name="whats_new_skip_section_desc">Omitir la sección %1$s y pasar a la siguiente</string>
+    <string name="whats_new_skip_all">Omitir recorrido</string>
+    <string name="whats_new_skip_all_desc">Omitir todas las explicaciones e ir al final del recorrido</string>
+    <string name="whats_new_progress">Sección %1$d de %2$d: %3$s. Pantalla %4$d de %5$d</string>
+    <string name="whats_new_progress_intro">Novedades de RayoAI</string>
+    <string name="whats_new_progress_outro">Final del recorrido</string>
+    <string name="whats_new_section_live">Modo Live</string>
+    <string name="whats_new_section_sentinel">Modo Centinela</string>
+    <string name="whats_new_section_portrait">Modo Retrato</string>
+    <string name="whats_new_section_background">Fondos virtuales</string>
+    <string name="whats_new_section_more">Más mejoras</string>
+    <string name="whats_new_intro_title">¡Bienvenido al nuevo RayoAI! 💙</string>
+    <string name="whats_new_intro_body">En esta actualización (versión %1$s) presentamos el Modo Live, el Modo Centinela, el Modo Retrato y los Fondos virtuales para tus fotos, además de un historial renovado y otras mejoras.\n\nTe lo vamos a explicar en las siguientes pantallas, con palabras sencillas y paso a paso.\n\nAvanza con «Siguiente» y regresa con «Anterior». Si un tema no te interesa, usa «Omitir sección»; si prefieres descubrirlo por tu cuenta, usa «Omitir recorrido».</string>
+    <string name="whats_new_live_1_title">Modo Live: conversa con RayoAI en tiempo real</string>
+    <string name="whats_new_live_1_body">Con el Modo Live hablas con RayoAI como si fuera una llamada. Tú hablas, RayoAI te escucha y te responde con voz al momento, sin tomar fotos ni escribir.\n\nAdemás, RayoAI puede ver lo que apunta tu cámara o lo que aparece en tu pantalla. Así puede describirte un lugar, leerte un letrero o guiarte mientras usas otra aplicación.\n\nPor ejemplo, puedes preguntarle: «¿Qué hay frente a mí?», «¿Qué dice este empaque?» o «¿Dónde está el botón para enviar?».</string>
+    <string name="whats_new_live_2_title">Cómo iniciar una conversación Live</string>
+    <string name="whats_new_live_2_body">1. Ve a la pestaña Herramientas y elige «Modo Live».\n2. Escoge qué quieres que RayoAI vea:\n• Cámara: para describir tu entorno u objetos.\n• Pantalla: para que te guíe mientras usas tu teléfono.\n• App: abre una aplicación concreta y RayoAI te acompaña dentro de ella.\n• Solo voz: para platicar sin enviar imágenes y ahorrar datos.\n3. Pulsa «Iniciar conversación Live» y habla con naturalidad.\n\nSi RayoAI está hablando y quieres interrumpirlo, simplemente empieza a hablar o toca cualquier parte de la pantalla.</string>
+    <string name="whats_new_live_3_title">Controles útiles del Modo Live</string>
+    <string name="whats_new_live_3_body">Durante la conversación puedes:\n• Pausar y reanudar la conversación, o solo el video.\n• Silenciar tu micrófono.\n• Cambiar entre la cámara trasera y la frontal, y encender la linterna.\n• Elegir dónde escuchar a RayoAI: altavoz, auricular de llamada o silenciado. Si tienes audífonos Bluetooth conectados, RayoAI también te habla por ellos.\n• Mostrar controles flotantes sobre otras apps, o usar los botones de la notificación de Live.\n\nCon el botón «Configuración de modo Live», en la misma pantalla, eliges la voz de RayoAI, si prefieres manos libres o «Pulsar para hablar», y qué tan sensible es al ruido.\n\nTen en cuenta que el Modo Live usa internet todo el tiempo y tu clave de Gemini. Si cierras RayoAI desde las apps recientes, la conversación se detiene.</string>
+    <string name="whats_new_sentinel_1_title">Modo Centinela: RayoAI vigila por ti</string>
+    <string name="whats_new_sentinel_1_body">El Modo Centinela mantiene la cámara atenta a tu alrededor y solo te habla cuando encuentra lo que le pediste. Así no tienes que tomar fotos a cada momento.\n\nPor ejemplo, puede avisarte cuando:\n• Haya una puerta abierta o cerrada.\n• Se encienda o se apague la luz.\n• Alguien se acerque.\n• Haya un asiento libre.\n• Aparezcan escaleras, escalones u obstáculos en tu camino.\n• Encuentre tus llaves, tu celular o cualquier objeto que busques.</string>
+    <string name="whats_new_sentinel_2_title">Cómo usar el Modo Centinela</string>
+    <string name="whats_new_sentinel_2_body">1. Ve a Herramientas y elige «Modo Proactivo (Centinela)».\n2. Elige qué quieres vigilar. Hay tres pestañas:\n• Rápido: categorías listas, como luz, puertas, personas, asientos u obstáculos.\n• Mis Objetos: tus objetos personales guardados.\n• Presets: perfiles que vigilan varias cosas a la vez, como «Calle y Tránsito», «Hogar e Interiores» o «Transporte». También puedes crear los tuyos.\n3. Si prefieres, dicta con tu voz lo que buscas, por ejemplo: «avísame cuando veas una ventana».\n4. Ajusta cada cuánto tiempo revisa la imagen y pulsa «Iniciar vigilancia».\n\nApunta la cámara hacia donde quieras vigilar. Si un aviso se repite, toca la pantalla para silenciarlo.</string>
+    <string name="whats_new_sentinel_3_title">Enséñale a RayoAI tus objetos</string>
+    <string name="whats_new_sentinel_3_body">En «Mis Objetos» puedes registrar cosas tuyas para que RayoAI las reconozca, aunque se parezcan a otras.\n\n1. En la pestaña «Mis Objetos», pulsa «Registrar nuevo objeto». Si ya tienes objetos guardados, entra primero a «Gestionar objetos».\n2. Escribe un nombre, por ejemplo «Mis llaves».\n3. Toma una o dos fotos de referencia, o elígelas de tu galería.\n4. Pulsa «Analizar fotos con IA». RayoAI describirá su color, forma y detalles especiales.\n5. Pulsa «Guardar objeto».\n\nDespués usa «Buscar este objeto» y RayoAI te avisará en cuanto lo vea.</string>
+    <string name="whats_new_portrait_1_title">Modo Retrato: fotos con fondo desenfocado</string>
+    <string name="whats_new_portrait_1_body">El Modo Retrato hace que la persona se vea nítida y el fondo quede borroso, como en las fotos profesionales. Es ideal para fotos de personas que quieras guardar o compartir.\n\nHay dos tipos:\n• Retrato por software: funciona en cualquier teléfono. RayoAI reconoce a la persona y desenfoca el fondo.\n• Retrato por hardware: solo aparece si tu cámara lo permite, y usa el efecto propio de tu teléfono.</string>
+    <string name="whats_new_portrait_2_title">Cómo usar el Modo Retrato</string>
+    <string name="whats_new_portrait_2_body">1. En la pestaña Inicio, busca el botón de modo de captura, junto a los controles de la cámara.\n2. Cada vez que lo tocas cambia de modo: Fotografía estándar, Retrato por software y, si tu teléfono lo permite, Retrato por hardware. TalkBack te dice cuál está activo.\n3. Toma la foto como siempre. RayoAI la describe igual que cualquier otra.\n\nConsejo: el enfoque facial y el retrato por hardware no funcionan al mismo tiempo. Si activas uno, RayoAI te avisa que el otro no está disponible.</string>
+    <string name="whats_new_background_1_title">Fondos virtuales para tus fotos</string>
+    <string name="whats_new_background_1_body">Con los fondos virtuales cambias lo que hay detrás de una persona en la foto. RayoAI reconoce a la persona y reemplaza el fondo automáticamente.\n\nPuedes elegir fondos de estudio, como blanco, azul rey, gris carbón, verde esmeralda, beige cálido, borgoña o cian suave, o usar una foto de tu galería.\n\nEs útil para fotos tipo credencial, fotos de perfil o simplemente fotos más limpias y profesionales.</string>
+    <string name="whats_new_background_2_title">Cómo tomar una foto con fondo</string>
+    <string name="whats_new_background_2_body">1. En la pestaña Inicio, toca el botón «Más opciones de fotografía» (los tres puntos) y elige «Añadir fondo…».\n2. Escoge un fondo de la lista, o pulsa «Añadir fondo personalizado» para usar una foto tuya, y luego pulsa «Aceptar». Volverás a la cámara.\n3. Toma la foto. Verás una etiqueta que dice «Fondo:» con el fondo elegido; tócala para cambiarlo, o usa el botón para quitar el fondo virtual.\n\nSi RayoAI no encuentra a una persona en la foto, conserva la imagen original. En la conversación también puedes usar «Copiar imagen al portapapeles» para pegar la foto en otra app.</string>
+    <string name="whats_new_more_title">Y además…</string>
+    <string name="whats_new_more_body">• Historial renovado: busca conversaciones escribiendo una palabra y marca tus favoritas para encontrarlas rápido.\n• PDF más legibles: RayoAI revisa si un PDF ya trae texto y corrige el que viene escaneado o mal reconocido.\n• Modelos de Gemini más recientes para descripciones más precisas.\n• Una app más ligera, que ocupa mucho menos espacio al descargarla.\n• Más estabilidad: el Modo Live y el Centinela se detienen solos cuando cierras RayoAI desde las apps recientes.</string>
+    <string name="whats_new_outro_title">¡Listo! Ya conoces lo nuevo 🎉</string>
+    <string name="whats_new_outro_body">Ya puedes probar todo esto cuando quieras. Te recomendamos empezar por el Modo Live, en la pestaña Herramientas.\n\nSiempre puedes volver a este recorrido desde Ajustes: abre la sección «%1$s» y pulsa «%2$s».</string>
 </resources>
 

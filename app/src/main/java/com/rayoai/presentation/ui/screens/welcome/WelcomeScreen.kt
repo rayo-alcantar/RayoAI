@@ -3,6 +3,8 @@ package com.rayoai.presentation.ui.screens.welcome
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,6 +18,7 @@ import com.rayoai.presentation.ui.navigation.Screen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WelcomeScreen(navController: NavController, viewModel: WelcomeViewModel = hiltViewModel()) {
+    val shouldShowWhatsNew by viewModel.shouldShowWhatsNew.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -48,6 +51,12 @@ fun WelcomeScreen(navController: NavController, viewModel: WelcomeViewModel = hi
                     viewModel.onWelcomeShown()
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Welcome.route) { inclusive = true }
+                    }
+                    if (shouldShowWhatsNew) {
+                        // Se apila sobre Inicio: al terminar el recorrido se vuelve a Inicio.
+                        navController.navigate(Screen.WhatsNew.createRoute(fromSettings = false)) {
+                            launchSingleTop = true
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

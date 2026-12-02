@@ -46,6 +46,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val LIVE_AUDIO_OUTPUT = stringPreferencesKey("live_audio_output")
         val LIVE_DONT_ASK_SCREEN_SHARE_CONFIRM = booleanPreferencesKey("live_dont_ask_screen_share_confirm")
         val LIVE_RECENT_SHARED_APPS = stringPreferencesKey("live_recent_shared_apps")
+        val LAST_SEEN_WHATS_NEW_VERSION = intPreferencesKey("last_seen_whats_new_version")
     }
 
     override val apiKey: Flow<String?> = dataStore.data.map {
@@ -151,6 +152,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val raw = it[PreferencesKeys.LIVE_RECENT_SHARED_APPS] ?: ""
         if (raw.isBlank()) emptyList()
         else raw.split(",").map { pkg -> pkg.trim() }.filter { pkg -> pkg.isNotEmpty() }
+    }
+
+    override val lastSeenWhatsNewVersion: Flow<Int> = dataStore.data.map {
+        it[PreferencesKeys.LAST_SEEN_WHATS_NEW_VERSION] ?: 0
     }
 
     override suspend fun saveApiKey(apiKey: String) {
@@ -305,6 +310,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             else raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             val updated = (listOf(packageName) + currentList.filter { it != packageName }).take(6)
             prefs[PreferencesKeys.LIVE_RECENT_SHARED_APPS] = updated.joinToString(",")
+        }
+    }
+
+    override suspend fun saveLastSeenWhatsNewVersion(version: Int) {
+        dataStore.edit {
+            it[PreferencesKeys.LAST_SEEN_WHATS_NEW_VERSION] = version
         }
     }
 }

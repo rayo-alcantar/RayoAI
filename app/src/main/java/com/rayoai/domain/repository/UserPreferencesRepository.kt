@@ -31,6 +31,8 @@ interface UserPreferencesRepository {
     val liveAudioOutput: Flow<String>
     val liveDontAskScreenShareConfirm: Flow<Boolean>
     val liveRecentSharedApps: Flow<List<String>>
+    /** Versión del recorrido de novedades que el usuario ya completó u omitió (0 = nunca). */
+    val lastSeenWhatsNewVersion: Flow<Int>
 
     suspend fun saveApiKey(apiKey: String)
     suspend fun saveDefaultModel(model: String)
@@ -57,4 +59,5 @@ interface UserPreferencesRepository {
     suspend fun saveLiveAudioOutput(output: String)
     suspend fun saveLiveDontAskScreenShareConfirm(dontAsk: Boolean)
     suspend fun addRecentSharedApp(packageName: String)
+    suspend fun saveLastSeenWhatsNewVersion(version: Int)
 }

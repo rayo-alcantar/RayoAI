@@ -606,6 +606,29 @@ fun SettingsScreen(
                     }
                 }
 
+                OutlinedButton(
+                    onClick = {
+                        navController.navigate(Screen.WhatsNew.createRoute(fromSettings = true)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = stringResource(R.string.settings_whats_new_button),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_whats_new_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
                 if (updatesEnabled && updateViewModel != null) {
                     val selectedChannelLabel = updateChannelOptions.firstOrNull { it.first == uiState.currentUpdateChannel }?.second
                         ?: uiState.currentUpdateChannel.name

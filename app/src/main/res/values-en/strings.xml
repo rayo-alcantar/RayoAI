@@ -746,4 +746,51 @@ Card: 4152314082325278</string>
     <!-- Settings version -->
     <string name="settings_current_version">Current version: %1$s (%2$d)</string>
     <string name="settings_version_title">Installed version</string>
+
+    <!-- What's new tour (version 4.0) -->
+    <string name="settings_whats_new_button">View what\'s new tour</string>
+    <string name="settings_whats_new_summary">Go step by step through Live Mode, Sentinel Mode, Portrait Mode and Virtual backgrounds.</string>
+    <string name="whats_new_next">Next</string>
+    <string name="whats_new_previous">Previous</string>
+    <string name="whats_new_start">Start tour</string>
+    <string name="whats_new_finish">Start using RayoAI</string>
+    <string name="whats_new_back_to_settings">Back to Settings</string>
+    <string name="whats_new_skip_section">Skip section</string>
+    <string name="whats_new_skip_section_desc">Skip the %1$s section and go to the next one</string>
+    <string name="whats_new_skip_all">Skip tour</string>
+    <string name="whats_new_skip_all_desc">Skip all explanations and go to the end of the tour</string>
+    <string name="whats_new_progress">Section %1$d of %2$d: %3$s. Screen %4$d of %5$d</string>
+    <string name="whats_new_progress_intro">What\'s new in RayoAI</string>
+    <string name="whats_new_progress_outro">End of the tour</string>
+    <string name="whats_new_section_live">Live Mode</string>
+    <string name="whats_new_section_sentinel">Sentinel Mode</string>
+    <string name="whats_new_section_portrait">Portrait Mode</string>
+    <string name="whats_new_section_background">Virtual backgrounds</string>
+    <string name="whats_new_section_more">More improvements</string>
+    <string name="whats_new_intro_title">Welcome to the new RayoAI! 💙</string>
+    <string name="whats_new_intro_body">This update (version %1$s) brings Live Mode, Sentinel Mode, Portrait Mode and Virtual backgrounds for your photos, plus a redesigned history and other improvements.\n\nWe\'ll explain them on the next screens, in simple words and step by step.\n\nMove forward with “Next” and go back with “Previous”. If a topic doesn\'t interest you, use “Skip section”; if you\'d rather explore on your own, use “Skip tour”.</string>
+    <string name="whats_new_live_1_title">Live Mode: talk with RayoAI in real time</string>
+    <string name="whats_new_live_1_body">With Live Mode you talk with RayoAI as if it were a phone call. You speak, RayoAI listens and answers out loud right away, without taking photos or typing.\n\nRayoAI can also see what your camera points at or what is on your screen. That way it can describe a place, read a sign for you or guide you while you use another app.\n\nFor example, you can ask: “What is in front of me?”, “What does this package say?” or “Where is the send button?”.</string>
+    <string name="whats_new_live_2_title">How to start a Live conversation</string>
+    <string name="whats_new_live_2_body">1. Go to the Tools tab and choose “Live Mode”.\n2. Choose what you want RayoAI to see:\n• Camera: to describe your surroundings or objects.\n• Screen: so it guides you while you use your phone.\n• App: opens a specific app and RayoAI stays with you inside it.\n• Voice only: to chat without sending images and save data.\n3. Tap “Start Live conversation” and speak naturally.\n\nIf RayoAI is talking and you want to interrupt, just start speaking or tap anywhere on the screen.</string>
+    <string name="whats_new_live_3_title">Useful Live Mode controls</string>
+    <string name="whats_new_live_3_body">During the conversation you can:\n• Pause and resume the conversation, or only the video.\n• Mute your microphone.\n• Switch between the back and front camera, and turn on the flashlight.\n• Choose where to hear RayoAI: speaker, earpiece or muted. If Bluetooth headphones are connected, RayoAI also speaks through them.\n• Show floating controls over other apps, or use the buttons in the Live notification.\n\nWith the “Live Mode Settings” button, on the same screen, you choose RayoAI\'s voice, hands-free or “Push to talk”, and how sensitive it is to noise.\n\nKeep in mind that Live Mode uses the internet continuously and your Gemini key. If you close RayoAI from recent apps, the conversation stops.</string>
+    <string name="whats_new_sentinel_1_title">Sentinel Mode: RayoAI keeps watch for you</string>
+    <string name="whats_new_sentinel_1_body">Sentinel Mode keeps the camera watching your surroundings and only speaks when it finds what you asked for. That way you don\'t have to take photos all the time.\n\nFor example, it can tell you when:\n• A door is open or closed.\n• The light turns on or off.\n• Someone is approaching.\n• There is a free seat.\n• Stairs, steps or obstacles appear in your path.\n• It finds your keys, your phone or any object you are looking for.</string>
+    <string name="whats_new_sentinel_2_title">How to use Sentinel Mode</string>
+    <string name="whats_new_sentinel_2_body">1. Go to Tools and choose “Proactive Mode (Sentinel)”.\n2. Choose what you want to watch. There are three tabs:\n• Quick: ready-made categories such as light, doors, people, seats or obstacles.\n• My Objects: your saved personal objects.\n• Presets: profiles that watch several things at once, such as “Street &amp; Traffic”, “Home &amp; Indoors” or “Public Transit”. You can also create your own.\n3. If you prefer, say out loud what you are looking for, for example: “tell me when you see a window”.\n4. Adjust how often it checks the image and tap “Start monitoring”.\n\nPoint the camera where you want to watch. If an alert repeats, tap the screen to silence it.</string>
+    <string name="whats_new_sentinel_3_title">Teach RayoAI your objects</string>
+    <string name="whats_new_sentinel_3_body">In “My Objects” you can register your own things so RayoAI recognizes them, even if they look like others.\n\n1. On the “My Objects” tab, tap “Register new object”. If you already have saved objects, open “Manage objects” first.\n2. Type a name, for example “My keys”.\n3. Take one or two reference photos, or pick them from your gallery.\n4. Tap “Analyze photos with AI”. RayoAI will describe its color, shape and special details.\n5. Tap “Save object”.\n\nThen use “Search this object” and RayoAI will tell you as soon as it sees it.</string>
+    <string name="whats_new_portrait_1_title">Portrait Mode: photos with a blurred background</string>
+    <string name="whats_new_portrait_1_body">Portrait Mode keeps the person sharp and blurs the background, like professional photos. It is ideal for photos of people you want to keep or share.\n\nThere are two types:\n• Software portrait: works on any phone. RayoAI recognizes the person and blurs the background.\n• Hardware portrait: only appears if your camera supports it, and uses your phone\'s own effect.</string>
+    <string name="whats_new_portrait_2_title">How to use Portrait Mode</string>
+    <string name="whats_new_portrait_2_body">1. On the Home tab, find the capture mode button next to the camera controls.\n2. Each time you tap it, the mode changes: Standard photo, Software portrait and, if your phone supports it, Hardware portrait. TalkBack tells you which one is active.\n3. Take the photo as usual. RayoAI describes it like any other.\n\nTip: face focus and hardware portrait don\'t work at the same time. If you turn one on, RayoAI tells you the other is unavailable.</string>
+    <string name="whats_new_background_1_title">Virtual backgrounds for your photos</string>
+    <string name="whats_new_background_1_body">With virtual backgrounds you change what is behind a person in the photo. RayoAI recognizes the person and replaces the background automatically.\n\nYou can choose studio backgrounds such as white, royal blue, charcoal gray, emerald green, warm beige, burgundy or soft cyan, or use a photo from your gallery.\n\nIt is useful for ID-style photos, profile pictures or simply cleaner, more professional photos.</string>
+    <string name="whats_new_background_2_title">How to take a photo with a background</string>
+    <string name="whats_new_background_2_body">1. On the Home tab, tap the “More photography options” button (the three dots) and choose “Add background…”.\n2. Pick a background from the list, or tap “Add custom background” to use one of your photos, and then tap “Accept”. You will return to the camera.\n3. Take the photo. You will see a label that says “Background:” with your choice; tap it to change it, or use the button to remove the virtual background.\n\nIf RayoAI doesn\'t find a person in the photo, it keeps the original image. In the conversation you can also use “Copy image to clipboard” to paste the photo into another app.</string>
+    <string name="whats_new_more_title">And also…</string>
+    <string name="whats_new_more_body">• Redesigned history: search conversations by typing a word and mark your favorites to find them quickly.\n• More readable PDFs: RayoAI checks whether a PDF already has text and fixes text that was scanned or poorly recognized.\n• Newer Gemini models for more accurate descriptions.\n• A lighter app that takes much less space to download.\n• More stability: Live Mode and Sentinel stop on their own when you close RayoAI from recent apps.</string>
+    <string name="whats_new_outro_title">All set! Now you know what\'s new 🎉</string>
+    <string name="whats_new_outro_body">You can try all of this whenever you like. We recommend starting with Live Mode, on the Tools tab.\n\nYou can always come back to this tour from Settings: open the “%1$s” section and tap “%2$s”.</string>
 </resources>
