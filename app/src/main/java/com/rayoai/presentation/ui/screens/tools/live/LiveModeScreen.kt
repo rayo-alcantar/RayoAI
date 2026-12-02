@@ -1422,8 +1422,8 @@ private fun LiveSettingsSheet(
 
                     // Modelo
                     val liveModelOptions = listOf(
-                        GeminiModelConfig.DEFAULT_LIVE_MODEL to stringResource(R.string.live_model_gemini_38_live),
-                        GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL to stringResource(R.string.live_model_gemini_38_live_extended_thinking)
+                        GeminiModelConfig.DEFAULT_LIVE_MODEL to stringResource(R.string.live_model_gemini_4_live),
+                        GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL to stringResource(R.string.live_model_gemini_4_live_thinking)
                     )
                     val selectedLiveModelLabel = liveModelOptions.firstOrNull { it.first == currentModel }?.second
                         ?: currentModel

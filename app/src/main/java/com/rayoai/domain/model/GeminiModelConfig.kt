@@ -10,8 +10,9 @@ import com.rayoai.data.remote.dto.ThinkingConfigDto
  * - General (`generateContent`): prioriza baja latencia y disponibilidad gratuita
  *   con Gemini 3.5 Flash-Lite como predeterminado, Gemini 4 Hydrogen y Gemini 3.8 Flash
  *   como respaldo rápido/equilibrado, y Gemini 4 Neon / Carbon para usuarios con API de pago.
- * - Live (`BidiGenerateContent`): Gemini 3.8 Live (baja latencia, sin `thinkingConfig`) y
- *   Gemini 3.8 Live Extended Thinking (razonamiento en segundo plano `low`/`medium`/`high`).
+ * - Live (`BidiGenerateContent`): Gemini 4 Live (`gemini-4-live`), que reemplaza a Gemini 3.8 Live
+ *   y a 3.8 Live Extended Thinking. El selector ofrece dos opciones que usan el mismo modelo:
+ *   modo rápido (sin `thinkingConfig`) y modo con razonamiento (`LOW`/`MEDIUM`/`HIGH`).
  */
 object GeminiModelConfig {
     const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
@@ -20,9 +21,13 @@ object GeminiModelConfig {
     const val PRO_REASONING_MODEL = "gemini-4-neon"
     const val MAX_REASONING_MODEL = "gemini-4-carbon"
 
-    // Modelos canónicos para Gemini Live API bidireccional (audio + visión)
-    const val DEFAULT_LIVE_MODEL = "gemini-3.8-live"
-    const val EXTENDED_THINKING_LIVE_MODEL = "gemini-3.8-live-extended-thinking"
+    // Modelo real que se envía a la Gemini Live API bidireccional (audio + visión).
+    const val LIVE_API_MODEL = "gemini-4-live"
+
+    // Opciones del selector de Live (se guardan en preferencias). Ambas usan LIVE_API_MODEL:
+    // la predeterminada omite thinkingConfig (modo rápido) y la de razonamiento lo activa.
+    const val DEFAULT_LIVE_MODEL = LIVE_API_MODEL
+    const val EXTENDED_THINKING_LIVE_MODEL = "gemini-4-live-thinking"
     const val DEFAULT_LIVE_THINKING_LEVEL = "low"
 
     /**
@@ -81,8 +86,8 @@ object GeminiModelConfig {
     )
 
     /**
-     * Niveles de razonamiento válidos para Gemini 3.8 Live Extended Thinking.
-     * Nota: `minimal` no es compatible con `gemini-3.8-live-extended-thinking`.
+     * Niveles de razonamiento ofrecidos para Gemini 4 Live con razonamiento.
+     * `minimal` equivale al modo rápido, que ya es la opción predeterminada del selector.
      */
     val liveThinkingLevels = listOf("low", "medium", "high")
 
@@ -132,16 +137,22 @@ object GeminiModelConfig {
     }
 
     /**
-     * Migra preferencias del modo Live hacia un modelo Live compatible vigente.
+     * Migra preferencias del modo Live hacia una opción vigente del selector. Quien usaba un modelo
+     * con razonamiento extendido (p. ej. `gemini-3.8-live-extended-thinking`) conserva el razonamiento.
      */
     fun migrateLiveModel(savedModel: String?): String {
-        val clean = savedModel?.removePrefix("models/")?.trim().orEmpty()
-        return if (liveSelectableModels.contains(clean)) {
-            clean
-        } else {
-            DEFAULT_LIVE_MODEL
+        val clean = savedModel?.removePrefix("models/")?.trim()?.lowercase().orEmpty()
+        return when {
+            liveSelectableModels.contains(clean) -> clean
+            clean.contains("extended-thinking") || clean.endsWith("-thinking") -> EXTENDED_THINKING_LIVE_MODEL
+            else -> DEFAULT_LIVE_MODEL
         }
     }
+
+    /**
+     * Modelo que se envía realmente en el mensaje `setup` para una opción del selector.
+     */
+    fun liveApiModelFor(selection: String): String = LIVE_API_MODEL
 
     /**
      * Normaliza el nivel de razonamiento del modo Live para evitar valores rechazados por la API
@@ -194,12 +205,12 @@ object GeminiModelConfig {
 
     /**
      * Determina si un modelo Live admite configuración explícita de `thinkingConfig`.
-     * - `gemini-3.8-live`: NO admite `thinkingConfig` (razonamiento intercalado integrado).
-     * - `gemini-3.8-live-extended-thinking`: SÍ admite `thinkingLevel` (`low`, `medium`, `high`).
+     * - `gemini-4-live` (modo rápido): se omite `thinkingConfig`.
+     * - `gemini-4-live-thinking` (opción del selector): envía `thinkingLevel` (`LOW`, `MEDIUM`, `HIGH`).
      */
     fun liveModelSupportsThinking(model: String): Boolean {
         val normalized = model.removePrefix("models/").trim().lowercase()
-        return normalized == EXTENDED_THINKING_LIVE_MODEL || normalized.contains("extended-thinking")
+        return normalized == EXTENDED_THINKING_LIVE_MODEL || normalized.contains("thinking")
     }
 
     /**

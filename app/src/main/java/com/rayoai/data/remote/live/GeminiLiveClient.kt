@@ -157,7 +157,8 @@ class GeminiLiveClient(
             val setup = JSONObject()
 
             // Modelo
-            val modelName = if (activeModel.startsWith("models/")) activeModel else "models/$activeModel"
+            val apiModel = GeminiModelConfig.liveApiModelFor(activeModel)
+            val modelName = if (apiModel.startsWith("models/")) apiModel else "models/$apiModel"
             setup.put("model", modelName)
 
             // Generation config: modalidades de respuesta y voz
@@ -172,9 +173,8 @@ class GeminiLiveClient(
             speechConfig.put("voiceConfig", voiceConfig)
             genConfig.put("speechConfig", speechConfig)
 
-            // Thinking config solo para modelos Live que lo admiten explícitamente
-            // (gemini-3.8-live integra razonamiento intercalado y rechaza thinkingConfig;
-            // gemini-3.8-live-extended-thinking admite low/medium/high y rechaza minimal).
+            // Gemini 4 Live: sin thinkingConfig responde en modo rápido; con la opción de
+            // razonamiento se envía thinkingLevel LOW/MEDIUM/HIGH (thinkingBudget no se admite).
             if (GeminiModelConfig.liveModelSupportsThinking(activeModel)) {
                 val safeLevel = GeminiModelConfig.normalizeLiveThinkingLevel(
                     model = activeModel,

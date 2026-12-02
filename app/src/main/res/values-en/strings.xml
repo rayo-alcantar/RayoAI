@@ -47,8 +47,8 @@
     <string name="model_gemini_38_flash">Gemini 3.8 Flash (fast and capable)</string>
     <string name="model_gemini_4_neon">Gemini 4 Neon (advanced reasoning, paid API)</string>
     <string name="model_gemini_4_carbon">Gemini 4 Carbon (maximum reasoning, paid API)</string>
-    <string name="live_model_gemini_38_live">Gemini 3.8 Live (default, low latency)</string>
-    <string name="live_model_gemini_38_live_extended_thinking">Gemini 3.8 Live (extended thinking)</string>
+    <string name="live_model_gemini_4_live">Gemini 4 Live (default, fastest responses)</string>
+    <string name="live_model_gemini_4_live_thinking">Gemini 4 Live (with thinking for complex tasks)</string>
     <string name="live_thinking_level_low">Low (faster)</string>
     <string name="live_thinking_level_medium">Medium (balanced)</string>
     <string name="live_thinking_level_high">High (deeper)</string>
@@ -790,7 +790,7 @@ Card: 4152314082325278</string>
     <string name="whats_new_background_2_title">How to take a photo with a background</string>
     <string name="whats_new_background_2_body">1. On the Home tab, tap the “More photography options” button (the three dots) and choose “Add background…”.\n2. Pick a background from the list, or tap “Add custom background” to use one of your photos, and then tap “Accept”. You will return to the camera.\n3. Take the photo. You will see a label that says “Background:” with your choice; tap it to change it, or use the button to remove the virtual background.\n\nIf RayoAI doesn\'t find a person in the photo, it keeps the original image. In the conversation you can also use “Copy image to clipboard” to paste the photo into another app.</string>
     <string name="whats_new_more_title">And also…</string>
-    <string name="whats_new_more_body">• Redesigned history: search conversations by typing a word and mark your favorites to find them quickly.\n• More readable PDFs: RayoAI checks whether a PDF already has text and fixes text that was scanned or poorly recognized.\n• Newer Gemini models for more accurate descriptions.\n• A lighter app that takes much less space to download.\n• More stability: Live Mode and Sentinel stop on their own when you close RayoAI from recent apps.</string>
+    <string name="whats_new_more_body">• Redesigned history: search conversations by typing a word and mark your favorites to find them quickly.\n• More readable PDFs: RayoAI checks whether a PDF already has text and fixes text that was scanned or poorly recognized.\n• Gemini 4 Live in Live Mode: it answers much faster and, if you choose it in its settings, it can think more carefully for complex tasks.\n• Newer Gemini models for more accurate descriptions.\n• A lighter app that takes much less space to download.\n• More stability: Live Mode and Sentinel stop on their own when you close RayoAI from recent apps.</string>
     <string name="whats_new_outro_title">All set! Now you know what\'s new 🎉</string>
     <string name="whats_new_outro_body">You can try all of this whenever you like. We recommend starting with Live Mode, on the Tools tab.\n\nYou can always come back to this tour from Settings: open the “%1$s” section and tap “%2$s”.</string>
 </resources>

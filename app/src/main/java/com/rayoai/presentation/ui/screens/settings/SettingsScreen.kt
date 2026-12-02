@@ -125,8 +125,8 @@ fun SettingsScreen(
         GeminiModelConfig.MAX_REASONING_MODEL to stringResource(R.string.model_gemini_4_carbon)
     )
     val liveModelOptions = listOf(
-        GeminiModelConfig.DEFAULT_LIVE_MODEL to stringResource(R.string.live_model_gemini_38_live),
-        GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL to stringResource(R.string.live_model_gemini_38_live_extended_thinking)
+        GeminiModelConfig.DEFAULT_LIVE_MODEL to stringResource(R.string.live_model_gemini_4_live),
+        GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL to stringResource(R.string.live_model_gemini_4_live_thinking)
     )
     val liveThinkingLevelOptions = listOf(
         "low" to stringResource(R.string.live_thinking_level_low),

@@ -90,35 +90,41 @@ class GeminiModelConfigTest {
     }
 
     @Test
-    fun liveModelsThinkingAndMigration_areConfiguredPerGemini38Spec() {
-        assertEquals("gemini-3.8-live", GeminiModelConfig.DEFAULT_LIVE_MODEL)
-        assertEquals("gemini-3.8-live-extended-thinking", GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL)
+    fun liveModelsThinkingAndMigration_areConfiguredPerGemini4LiveSpec() {
+        assertEquals("gemini-4-live", GeminiModelConfig.LIVE_API_MODEL)
+        assertEquals("gemini-4-live", GeminiModelConfig.DEFAULT_LIVE_MODEL)
+        assertEquals("gemini-4-live-thinking", GeminiModelConfig.EXTENDED_THINKING_LIVE_MODEL)
         assertEquals(
-            listOf("gemini-3.8-live", "gemini-3.8-live-extended-thinking"),
+            listOf("gemini-4-live", "gemini-4-live-thinking"),
             GeminiModelConfig.liveSelectableModels
         )
         assertTrue(GeminiModelConfig.liveVoices.contains("Kore"))
         assertTrue(GeminiModelConfig.liveVoices.contains("Puck"))
 
-        // gemini-3.8-live does NOT support thinkingConfig; extended-thinking DOES
-        assertFalse(GeminiModelConfig.liveModelSupportsThinking("gemini-3.8-live"))
-        assertTrue(GeminiModelConfig.liveModelSupportsThinking("gemini-3.8-live-extended-thinking"))
+        // Both selector options send the real gemini-4-live model
+        assertEquals("gemini-4-live", GeminiModelConfig.liveApiModelFor("gemini-4-live"))
+        assertEquals("gemini-4-live", GeminiModelConfig.liveApiModelFor("gemini-4-live-thinking"))
+
+        // Fast mode omits thinkingConfig; the thinking option sends it
+        assertFalse(GeminiModelConfig.liveModelSupportsThinking("gemini-4-live"))
+        assertTrue(GeminiModelConfig.liveModelSupportsThinking("gemini-4-live-thinking"))
         assertFalse(GeminiModelConfig.liveModelSupportsThinking("gemini-2.5-flash"))
 
-        // Live thinking levels exclude minimal
         assertEquals(listOf("low", "medium", "high"), GeminiModelConfig.liveThinkingLevels)
-        assertEquals("low", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-3.8-live-extended-thinking", "minimal"))
-        assertEquals("low", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-3.8-live-extended-thinking", ""))
-        assertEquals("medium", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-3.8-live-extended-thinking", "MEDIUM"))
-        assertEquals("high", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-3.8-live-extended-thinking", "high"))
+        assertEquals("low", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-4-live-thinking", "minimal"))
+        assertEquals("low", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-4-live-thinking", ""))
+        assertEquals("medium", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-4-live-thinking", "MEDIUM"))
+        assertEquals("high", GeminiModelConfig.normalizeLiveThinkingLevel("gemini-4-live-thinking", "high"))
 
-        // Legacy live models migrate to gemini-3.8-live
-        assertEquals("gemini-3.8-live", GeminiModelConfig.migrateLiveModel("gemini-3.1-flash-live-preview"))
-        assertEquals("gemini-3.8-live", GeminiModelConfig.migrateLiveModel(null))
+        // Legacy live models migrate to Gemini 4 Live, keeping thinking when it was enabled
+        assertEquals("gemini-4-live", GeminiModelConfig.migrateLiveModel("gemini-3.8-live"))
+        assertEquals("gemini-4-live", GeminiModelConfig.migrateLiveModel("gemini-3.1-flash-live-preview"))
+        assertEquals("gemini-4-live", GeminiModelConfig.migrateLiveModel(null))
         assertEquals(
-            "gemini-3.8-live-extended-thinking",
+            "gemini-4-live-thinking",
             GeminiModelConfig.migrateLiveModel("models/gemini-3.8-live-extended-thinking")
         )
+        assertEquals("gemini-4-live-thinking", GeminiModelConfig.migrateLiveModel("gemini-4-live-thinking"))
     }
 
     @Test
