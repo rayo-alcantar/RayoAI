@@ -1,3 +1,24 @@
-RayoAI - Versión 3.3.12
+RayoAI - Versión 4.0.0
 
-Correcciones de errores internos.
+Novedades
+- Modo Live: conversa con RayoAI por voz en tiempo real, como en una llamada. Puede ver lo que apunta tu cámara, tu pantalla o una app concreta, o puedes usarlo solo con voz. Puedes interrumpirlo hablando o tocando la pantalla, elegir dónde escucharlo (altavoz, auricular o Bluetooth) y usar controles flotantes o los botones de la notificación. Ahora funciona con Gemini 4 Live, que responde más rápido.
+- Modo Centinela: la cámara vigila tu alrededor y solo te habla cuando encuentra lo que pediste, como puertas, luces, personas, asientos libres u obstáculos. Incluye perfiles listos, dictado por voz y «Mis Objetos» para que RayoAI reconozca tus cosas a partir de fotos de referencia.
+- Modo Retrato: fotos con el fondo desenfocado, por software en cualquier teléfono o con el efecto de la cámara si tu teléfono lo permite.
+- Fondos virtuales: cambia el fondo detrás de una persona por un color de estudio o por una foto de tu galería.
+- Recorrido de novedades al abrir la app, que puedes repetir desde Ajustes.
+
+Mejoras
+- Historial renovado: busca conversaciones por palabra y marca tus favoritas.
+- PDF más legibles: RayoAI detecta si el PDF ya trae texto y corrige el escaneado o mal reconocido.
+- Modelos de Gemini más recientes para descripciones más precisas.
+- Copiar una imagen de la conversación al portapapeles.
+- App más ligera: la descarga ocupa unos 50 MB menos.
+
+Correcciones
+- Captura rápida: «Pantalla completa» vuelve a describir toda la pantalla. Antes, al usar el botón de accesibilidad, solo describía los botones de navegación sobre un fondo negro. También funciona con la cortina de pantalla de TalkBack activada.
+- Captura rápida: el modo «Elemento enfocado» recorta con más precisión el elemento que tiene el foco.
+- El interruptor «Activar captura por accesibilidad» ahora sí apaga el servicio de accesibilidad de RayoAI en Android. Antes solo guardaba la preferencia y el servicio seguía encendido.
+- Mejoras de estabilidad en el Modo Live y el Modo Centinela, incluido el audio por Bluetooth y su cierre al quitar RayoAI de las apps recientes.
+
+Apps de bancos y billeteras
+Algunas apps de bancos y billeteras (por ejemplo, Yape o Nu) bloquean el acceso mientras está activo cualquier servicio de accesibilidad que no sea un lector de pantalla, y muestran avisos de «apps que graban la pantalla». Esto depende de cada banco, no de un fallo de RayoAI. Si te pasa, apaga «Activar captura por accesibilidad» en RayoAI → Ajustes → Accesibilidad y actualizaciones antes de abrir tu banco, y vuelve a activarlo al terminar. Para hacerlo más rápido, asigna «Captura rápida de RayoAI» al atajo de accesibilidad de Android.

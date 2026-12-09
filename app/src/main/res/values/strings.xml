@@ -206,6 +206,7 @@ Tarjeta: 4152314082325278</string>
     <string name="settings_accessibility_capture_switch">Activar captura por accesibilidad</string>
     <string name="settings_accessibility_capture_summary">Usa dos veces la secuencia volumen arriba y volumen abajo para capturar la pantalla y enviarla a RayoAI.</string>
     <string name="settings_accessibility_capture_open_settings">Abrir ajustes de accesibilidad</string>
+    <string name="settings_accessibility_capture_banking_note">Algunas apps de bancos o billeteras se bloquean mientras cualquier servicio de accesibilidad que no sea un lector de pantalla está activo. Si te pasa, apaga el interruptor de arriba antes de abrirlas y vuelve a activarlo al terminar. Para hacerlo más rápido, asigna Captura rápida de RayoAI al atajo de accesibilidad de Android en Ajustes de accesibilidad.</string>
     <string name="settings_accessibility_capture_open_app_settings">Abrir ficha de RayoAI</string>
     <string name="settings_accessibility_capture_disclosure">RayoAI solo toma capturas cuando pulsas el atajo o el botón de accesibilidad. La imagen se manda a Gemini para generar una descripción y se guarda en tu historial.</string>
     <string name="settings_accessibility_capture_setup_title">Activa la accesibilidad de RayoAI</string>

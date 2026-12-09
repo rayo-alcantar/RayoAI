@@ -203,6 +203,7 @@ Card: 4152314082325278</string>
     <string name="settings_accessibility_capture_switch">Enable accessibility capture</string>
     <string name="settings_accessibility_capture_summary">Use the volume up and volume down sequence twice to capture the screen and send it to RayoAI.</string>
     <string name="settings_accessibility_capture_open_settings">Open accessibility settings</string>
+    <string name="settings_accessibility_capture_banking_note">Some banking or wallet apps lock while any accessibility service other than a screen reader is on. If that happens, turn off the switch above before opening them and turn it back on when you finish. To do it faster, assign RayoAI quick capture to the Android accessibility shortcut in Accessibility settings.</string>
     <string name="settings_accessibility_capture_open_app_settings">Open RayoAI app info</string>
     <string name="settings_accessibility_capture_disclosure">RayoAI only takes screenshots when you press the shortcut or accessibility button. The image is sent to Gemini to generate a description and is saved in your history.</string>
     <string name="settings_accessibility_capture_setup_title">Enable RayoAI accessibility</string>

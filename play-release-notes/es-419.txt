@@ -1,1 +1,3 @@
-Correcciones de errores internos.
+Nuevo: Modo Live para conversar por voz en tiempo real con cámara o pantalla, Modo Centinela que te avisa al ver lo que buscas, Modo Retrato y fondos virtuales.
+Mejoras: historial con búsqueda y favoritos, PDF más legibles, app más ligera.
+Correcciones: «Pantalla completa» vuelve a describir toda la pantalla, y el interruptor de captura ahora sí apaga el servicio. Si tu banco bloquea con RayoAI activo, apágalo en Ajustes antes de abrirlo.

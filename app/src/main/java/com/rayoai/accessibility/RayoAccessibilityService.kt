@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Rect
 import android.media.MediaPlayer
 import android.os.Build
@@ -34,6 +36,7 @@ import com.rayoai.presentation.ui.AccessibilityCaptureModeActivity
 import com.rayoai.presentation.ui.AccessibilityCaptureResultActivity
 import com.rayoai.presentation.ui.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,9 +44,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -62,12 +67,16 @@ class RayoAccessibilityService : AccessibilityService() {
     private val volumeSequenceTimes = ArrayDeque<Long>()
     private var accessibilityButtonCallback: AccessibilityButtonController.AccessibilityButtonCallback? = null
     private var lastAccessibilityFocusBounds: Rect? = null
-    private var lastAccessibilityFocusWindowId: Int = -1
     private var pendingFocusedElementBounds: Rect? = null
-    private var pendingFocusedElementWindowId: Int = -1
     private var captureModeReceiverRegistered = false
     private val captureModeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == ACTION_DISABLE_SERVICE) {
+                // Turns the system service off so apps that refuse to run while a
+                // non-allowlisted accessibility service is enabled (some banks) work again.
+                disableSelf()
+                return
+            }
             if (intent?.action != AccessibilityCaptureModeActivity.ACTION_CAPTURE_MODE_SELECTED) return
             val mode = intent.getStringExtra(AccessibilityCaptureModeActivity.EXTRA_MODE)
             val videoUrl = intent.getStringExtra(AccessibilityCaptureModeActivity.EXTRA_VIDEO_URL)
@@ -86,7 +95,6 @@ class RayoAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
             event.source?.let { node ->
-                lastAccessibilityFocusWindowId = node.windowId
                 lastAccessibilityFocusBounds = node.extractVisibleBounds()
                 // extractVisibleBounds recycles node
             }
@@ -168,7 +176,6 @@ class RayoAccessibilityService : AccessibilityService() {
                 return@launch
             }
             pendingFocusedElementBounds = findAccessibilityFocusBounds()
-            pendingFocusedElementWindowId = lastAccessibilityFocusWindowId
             openCaptureModeChooser()
         }
     }
@@ -176,27 +183,22 @@ class RayoAccessibilityService : AccessibilityService() {
     private suspend fun handleCaptureMode(mode: String?, videoUrl: String?) {
         when (mode) {
             AccessibilityCaptureModeActivity.MODE_FULL_SCREEN -> {
-                val windowId = pendingFocusedElementWindowId
                 pendingFocusedElementBounds = null
-                pendingFocusedElementWindowId = -1
                 withContext(Dispatchers.Main) {
-                    captureAndDescribeScreen(null, windowId)
+                    captureAndDescribeScreen(null)
                 }
             }
             AccessibilityCaptureModeActivity.MODE_FOCUSED_ELEMENT -> {
                 val bounds = pendingFocusedElementBounds ?: findAccessibilityFocusBounds()
-                val windowId = if (pendingFocusedElementBounds != null) pendingFocusedElementWindowId else lastAccessibilityFocusWindowId
                 if (bounds == null) {
                     pendingFocusedElementBounds = null
-                    pendingFocusedElementWindowId = -1
                     isProcessing.set(false)
                     showToast(getString(R.string.accessibility_capture_no_focused_element))
                     return
                 }
                 pendingFocusedElementBounds = null
-                pendingFocusedElementWindowId = -1
                 withContext(Dispatchers.Main) {
-                    captureAndDescribeScreen(bounds, windowId)
+                    captureAndDescribeScreen(bounds)
                 }
             }
             AccessibilityCaptureModeActivity.MODE_VIDEO_URL -> {
@@ -210,7 +212,7 @@ class RayoAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun captureAndDescribeScreen(focusedBounds: Rect?, windowId: Int = -1) {
+    private fun captureAndDescribeScreen(focusedBounds: Rect?) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             isProcessing.set(false)
             showToast(getString(R.string.accessibility_capture_requires_android_11))
@@ -221,55 +223,148 @@ class RayoAccessibilityService : AccessibilityService() {
             delay(CAPTURE_CHOOSER_DISMISS_DELAY_MS)
             showToast(getString(R.string.accessibility_capture_starting))
 
-            val callback = object : TakeScreenshotCallback {
-                override fun onSuccess(screenshot: ScreenshotResult) {
-                    serviceScope.launch screenshotLaunch@{
-                        val bitmap = screenshot.toBitmapCopy()
-                        if (bitmap == null) {
-                            isProcessing.set(false)
-                            showToast(getString(R.string.accessibility_capture_failed))
-                            return@screenshotLaunch
-                        }
-                        val imageForDescription = if (focusedBounds != null) {
-                            val cropped = cropBitmapToBounds(bitmap, focusedBounds)
-                            if (cropped == null) {
-                                isProcessing.set(false)
-                                showToast(getString(R.string.accessibility_capture_invalid_focused_element))
-                                return@screenshotLaunch
-                            }
-                            cropped
-                        } else {
-                            bitmap
-                        }
-                        describeScreenshot(imageForDescription)
-                    }
-                }
-
-                override fun onFailure(errorCode: Int) {
+            val bitmap = when (val outcome = captureScreenBitmap()) {
+                is CaptureOutcome.Captured -> outcome.bitmap
+                is CaptureOutcome.Failed -> {
                     isProcessing.set(false)
-                    showToast(screenshotErrorMessage(errorCode))
+                    showToast(screenshotErrorMessage(outcome.errorCode))
+                    return@captureLaunch
+                }
+            }
+            val imageForDescription = if (focusedBounds != null) {
+                val cropped = cropBitmapToBounds(bitmap, focusedBounds)
+                if (cropped == null) {
+                    isProcessing.set(false)
+                    showToast(getString(R.string.accessibility_capture_invalid_focused_element))
+                    return@captureLaunch
+                }
+                cropped
+            } else {
+                bitmap
+            }
+            describeScreenshot(imageForDescription)
+        }
+    }
+
+    /**
+     * Captures the whole screen in screen coordinates. The display screenshot is preferred;
+     * on Android 14+ a blank result (TalkBack screen curtain) or a failure falls back to
+     * composing every visible window. The window holding TalkBack focus is never used on its
+     * own: tapping the accessibility button moves focus to the navigation bar, and capturing
+     * only that window described just the system buttons over a black background.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private suspend fun captureScreenBitmap(): CaptureOutcome {
+        val display = takeDisplayScreenshot()
+        if (ScreenCapturePolicy.strategy(Build.VERSION.SDK_INT) == ScreenCapturePolicy.Strategy.DISPLAY_ONLY) {
+            return display
+        }
+        if (display is CaptureOutcome.Captured && !display.bitmap.looksBlank()) return display
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return display
+
+        val composite = try {
+            captureWindowComposite()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        if (composite == null) return display
+        if (display is CaptureOutcome.Captured) display.bitmap.recycle()
+        return CaptureOutcome.Captured(composite)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private suspend fun takeDisplayScreenshot(): CaptureOutcome = suspendCancellableCoroutine { cont ->
+        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+            override fun onSuccess(screenshot: ScreenshotResult) {
+                val bitmap = screenshot.toBitmapCopy()
+                if (cont.isActive) {
+                    cont.resume(
+                        bitmap?.let { CaptureOutcome.Captured(it) }
+                            ?: CaptureOutcome.Failed(ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR)
+                    )
+                } else {
+                    bitmap?.recycle()
                 }
             }
 
-            if (windowId != -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            override fun onFailure(errorCode: Int) {
+                if (cont.isActive) cont.resume(CaptureOutcome.Failed(errorCode))
+            }
+        })
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private suspend fun captureWindowComposite(): Bitmap? {
+        val candidates = windows.mapNotNull { window ->
+            val bounds = Rect()
+            window.getBoundsInScreen(bounds)
+            val ownApp = window.root?.packageName?.toString() == packageName
+            ScreenCapturePolicy.WindowCandidate(
+                id = window.id,
+                type = window.type,
+                layer = window.layer,
+                left = bounds.left,
+                top = bounds.top,
+                right = bounds.right,
+                bottom = bounds.bottom,
+                isOwnApp = ownApp
+            )
+        }
+        val toDraw = ScreenCapturePolicy.windowsToCompose(candidates)
+        val size = ScreenCapturePolicy.canvasSize(toDraw) ?: return null
+        val output = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        canvas.drawColor(Color.BLACK)
+        var drawn = 0
+        for (window in toDraw) {
+            val shot = takeWindowScreenshot(window.id) ?: continue
+            canvas.drawBitmap(shot, window.left.toFloat(), window.top.toFloat(), null)
+            shot.recycle()
+            drawn++
+        }
+        if (drawn == 0) {
+            output.recycle()
+            return null
+        }
+        return output
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private suspend fun takeWindowScreenshot(windowId: Int): Bitmap? {
+        repeat(WINDOW_SCREENSHOT_ATTEMPTS) { attempt ->
+            val result = suspendCancellableCoroutine<Pair<Bitmap?, Int?>> { cont ->
                 takeScreenshotOfWindow(windowId, mainExecutor, object : TakeScreenshotCallback {
                     override fun onSuccess(screenshot: ScreenshotResult) {
-                        callback.onSuccess(screenshot)
+                        val bitmap = screenshot.toBitmapCopy()
+                        if (cont.isActive) cont.resume(bitmap to null) else bitmap?.recycle()
                     }
 
                     override fun onFailure(errorCode: Int) {
-                        // If capturing specific window fails, fallback to full display capture
-                        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, callback)
+                        if (cont.isActive) cont.resume(null to errorCode)
                     }
                 })
-            } else {
-                takeScreenshot(
-                    Display.DEFAULT_DISPLAY,
-                    mainExecutor,
-                    callback
-                )
+            }
+            result.first?.let { return it }
+            if (result.second != ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) return null
+            if (attempt < WINDOW_SCREENSHOT_ATTEMPTS - 1) delay(WINDOW_SCREENSHOT_RETRY_DELAY_MS)
+        }
+        return null
+    }
+
+    private fun Bitmap.looksBlank(): Boolean {
+        if (width <= 0 || height <= 0) return true
+        val samples = IntArray(BLANK_SAMPLE_COLUMNS * BLANK_SAMPLE_ROWS)
+        var index = 0
+        for (row in 0 until BLANK_SAMPLE_ROWS) {
+            val y = ((row + 0.5f) * height / BLANK_SAMPLE_ROWS).toInt().coerceIn(0, height - 1)
+            for (column in 0 until BLANK_SAMPLE_COLUMNS) {
+                val x = ((column + 0.5f) * width / BLANK_SAMPLE_COLUMNS).toInt().coerceIn(0, width - 1)
+                samples[index++] = getPixel(x, y)
             }
         }
+        return ScreenCapturePolicy.isMostlyBlank(samples)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -441,7 +536,6 @@ class RayoAccessibilityService : AccessibilityService() {
                 }
 
             focusedNode?.let { node ->
-                lastAccessibilityFocusWindowId = node.windowId
                 node.extractVisibleBounds()
             } ?: lastAccessibilityFocusBounds
         } catch (_: Exception) {
@@ -475,7 +569,9 @@ class RayoAccessibilityService : AccessibilityService() {
 
     private fun registerCaptureModeReceiver() {
         if (captureModeReceiverRegistered) return
-        val filter = IntentFilter(AccessibilityCaptureModeActivity.ACTION_CAPTURE_MODE_SELECTED)
+        val filter = IntentFilter(AccessibilityCaptureModeActivity.ACTION_CAPTURE_MODE_SELECTED).apply {
+            addAction(ACTION_DISABLE_SERVICE)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(captureModeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
@@ -520,9 +616,21 @@ class RayoAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+        /** Package-local broadcast that asks the running service to disable itself. */
+        const val ACTION_DISABLE_SERVICE = "com.rayoai.accessibility.ACTION_DISABLE_SERVICE"
+
         private const val VOLUME_SEQUENCE_WINDOW_MS = 2200L
         private const val CAPTURE_CHOOSER_DISMISS_DELAY_MS = 350L
         private const val REQUIRED_VOLUME_SEQUENCE_SIZE = 4
         private const val REQUIRED_VOLUME_KEY_REPEATS = 2
+        private const val WINDOW_SCREENSHOT_ATTEMPTS = 3
+        private const val WINDOW_SCREENSHOT_RETRY_DELAY_MS = 120L
+        private const val BLANK_SAMPLE_COLUMNS = 24
+        private const val BLANK_SAMPLE_ROWS = 48
+    }
+
+    private sealed interface CaptureOutcome {
+        data class Captured(val bitmap: Bitmap) : CaptureOutcome
+        data class Failed(val errorCode: Int) : CaptureOutcome
     }
 }

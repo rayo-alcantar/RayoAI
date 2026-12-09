@@ -255,6 +255,7 @@ private class QrCameraAnalyzer(
     private val isProcessing = AtomicBoolean(false)
     private val hasDetectedQr = AtomicBoolean(false)
 
+    @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         if (hasDetectedQr.get() || !isProcessing.compareAndSet(false, true)) {
             imageProxy.close()

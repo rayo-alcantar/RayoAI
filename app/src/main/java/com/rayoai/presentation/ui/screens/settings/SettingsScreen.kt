@@ -561,6 +561,12 @@ fun SettingsScreen(
                                 showAccessibilitySetupDialog = true
                             } else {
                                 viewModel.saveAccessibilityQuickCaptureEnabled(false)
+                                // Turn the system service off too: a preference alone leaves it
+                                // enabled, and some banking apps block while it stays on.
+                                context.sendBroadcast(
+                                    Intent(RayoAccessibilityService.ACTION_DISABLE_SERVICE)
+                                        .setPackage(context.packageName)
+                                )
                             }
                         }
                     )
@@ -573,6 +579,12 @@ fun SettingsScreen(
                 ) {
                     Text(stringResource(R.string.settings_accessibility_capture_open_settings))
                 }
+                Text(
+                    text = stringResource(R.string.settings_accessibility_capture_banking_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Surface(
                     modifier = Modifier
