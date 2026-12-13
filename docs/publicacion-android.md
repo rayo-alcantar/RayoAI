@@ -9,6 +9,33 @@ No ofrece una transacción atómica entre tiendas: una puede aceptar una entrega
 No se envía el APK de GitHub al endpoint de Play ni se instala directamente el AAB.
 Play genera los APK que entrega a cada dispositivo a partir de ese bundle.
 
+## Lanzamiento programado de 4.0.0
+
+`.github/workflows/launch-400.yml` usa el commit de 40 caracteres fijado en
+`RAYOAI_400_COMMIT`. El 12 de enero de 2027 el primer intento puede arrancar
+a las 08:37 del centro de México, pero espera hasta las **09:00 (15:00 UTC)**
+para crear `4.0.0-stable` y solicitar el lanzamiento. La hora corresponde al
+inicio del proceso, no a la disponibilidad de la descarga. El código 48,
+las notas y las pruebas se validan antes de distribuir los binarios.
+
+El temporizador usa el token integrado para crear la referencia sin disparar
+el flujo de push. Después solicita explícitamente `release.yml` mediante
+`workflow_dispatch` sobre esa etiqueta, con ambos destinos en paralelo,
+Play en producción, estado solicitado `completed` y envío a revisión.
+GitHub activa el aviso habitual en La Sala. No repetir el anuncio manualmente.
+
+Los intentos de respaldo solo recuperan un disparo ausente. Si hay una ejecución
+de entrega, incluso fallida, se conserva para diagnóstico y recuperación con el
+par original. La ventana de inicio cierra a las 20:00 locales del mismo día.
+En otros años el script no publica. Desactivar el workflow del temporizador
+después del lanzamiento evita ejecuciones anuales vacías.
+
+El botón manual del **temporizador** solo ejecuta pruebas y un ensayo de lectura.
+Para cancelar antes del inicio, desactivar el temporizador y cancelar cualquier
+ejecución suya que esté esperando. Si ya despachó la entrega, comprobar primero
+el estado de Android release y de cada destino. Cambiar la variable después
+del despacho no cancela la publicación.
+
 ## Ruta habitual: un tag para ambas tiendas
 
 Una vez configurado y verificado el acceso a ambas tiendas:

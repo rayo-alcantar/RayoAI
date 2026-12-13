@@ -1,0 +1,54 @@
+name: RayoAI 4.0.0 - 12 de enero de 2027
+on:
+  schedule:
+    # UTC. Warm up before 09:00 Mexico City, then retry missed dispatches.
+    - cron: '37,52 14 12 1 *'
+    - cron: '8,23,43 15 12 1 *'
+    - cron: '17 16,18,21 12 1 *'
+  workflow_dispatch: {} # Read-only rehearsal, never an early release.
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rayoai-400-january-2027
+  cancel-in-progress: false
+
+env:
+  RELEASE_COMMIT: ${{ vars.RAYOAI_400_COMMIT }}
+
+jobs:
+  rehearse:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ vars.RAYOAI_400_COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/tests -v
+      - name: Verify frozen source and plan without any write
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.launch_400
+
+  launch:
+    if: github.event_name == 'schedule' && github.repository == 'rayo-alcantar/RayoAI' && github.ref == 'refs/heads/dev' && vars.RAYOAI_400_COMMIT != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ vars.RAYOAI_400_COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Dispatch the existing release coordinator once inside the release window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.launch_400
